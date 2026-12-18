@@ -5,7 +5,6 @@ import { FaReact } from "react-icons/fa";
 import { LuGraduationCap } from "react-icons/lu";
 import type { IconProps } from "@phosphor-icons/react";
 import type { ComponentType } from "react";
-import NiuralProjectPage from "@/app/(app)/niural/page";
 
 /* ---------------- WEPLAY IMPORTS ---------------- */
 import WePlay from "@/public/weplay-thumbnail.png";
@@ -190,9 +189,6 @@ export type CaseStudy = {
   videoUrl?: string;
   isPasswordProtected?: boolean;
 
-  /** ✅ SERVER-ONLY component reference */
-  RenderComponent?: ComponentType;
-
   sections: CaseStudySection[];
 };
 export const caseStudies: CaseStudy[] = [
@@ -219,8 +215,6 @@ export const caseStudies: CaseStudy[] = [
 
     role: "Product Designer",
     duration: "Ongoing",
-
-    RenderComponent: NiuralProjectPage,
 
     sections: [
       {

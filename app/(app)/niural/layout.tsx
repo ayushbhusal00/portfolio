@@ -1,27 +1,23 @@
-"use client";
+import type { Metadata } from "next";
+import HeroGradient from "@/components/site/hero-gradient";
 
-import Contact from "@/components/contact";
-import Header from "@/components/header";
-import { motion } from "framer-motion";
+export const metadata: Metadata = {
+  title: "Niural: designing a power platform for global payroll",
+  description:
+    "Case study by Ayush Bhusal: designing Niural's global payroll, payments and compliance platform and its design system, as Niural grew to a $31M+ valuation.",
+  alternates: { canonical: "/niural" },
+  openGraph: { url: "/niural", type: "article" },
+};
 
 export default function NiuralLayout({
   children,
-}: Readonly<{
+}: {
   children: React.ReactNode;
-}>) {
+}) {
   return (
-    <motion.main
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.4, ease: "easeOut" }}
-      className='
-        w-full max-w-content mx-auto bg-[#fafafa] dark:bg-[#16171d] overflow-hidden
-       
-      '
-    >
-      <Header />
+    <div id='main'>
+      <HeroGradient tall={false} />
       {children}
-      <Contact />
-    </motion.main>
+    </div>
   );
 }

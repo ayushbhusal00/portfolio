@@ -1,4 +1,5 @@
 import { CollectionConfig } from "payload";
+import { revalidateAfterChange, revalidateAfterDelete } from "../hooks/revalidate";
 
 import { Content } from "../blocks/Content";
 import QuoteBlock from "../blocks/QuoteBlock";
@@ -18,6 +19,10 @@ export const Project: CollectionConfig = {
     read: () => true,
   },
   timestamps: true,
+  hooks: {
+    afterChange: [revalidateAfterChange("project")],
+    afterDelete: [revalidateAfterDelete("project")],
+  },
   fields: [
     {
       name: "title",

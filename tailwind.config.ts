@@ -1,9 +1,7 @@
 import type { Config } from "tailwindcss";
+import tailwindcssAnimate from "tailwindcss-animate";
 
 const config: Config = {
-  fontFamily: {
-    manrope: ["var(--font-manrope)", "sans-serif"],
-  },
   content: [
     "./pages/**/*.{js,ts,jsx,tsx,mdx}",
     "./components/**/*.{js,ts,jsx,tsx,mdx}",
@@ -12,16 +10,22 @@ const config: Config = {
   ],
   theme: {
     extend: {
+      fontFamily: {
+        sans: ["var(--font-sans)", "ui-sans-serif", "system-ui", "sans-serif"],
+        mono: ["var(--font-mono)", "ui-monospace", "SFMono-Regular", "monospace"],
+        serif: ["var(--font-instrument)", "Georgia", "serif"],
+      },
       colors: {
+        accent: "color-mix(in srgb, var(--brand) calc(<alpha-value> * 100%), transparent)",
         // Custom text color tokens
-        "text-base": "var(--text-base)",
-        "text-subtle": "var(--text-subtle, #fafafa70)",
+        "text-base": "color-mix(in srgb, var(--text-base) calc(<alpha-value> * 100%), transparent)",
+        "text-subtle": "color-mix(in srgb, var(--text-subtle) calc(<alpha-value> * 100%), transparent)",
         background: "hsl(var(--background))",
         foreground: "hsl(var(--foreground))",
         // Custom base and border tokens
-        "bg-base": "var(--bg-base)",
-        "bg-subtle": "var(--bg-subtle)",
-        "border-base": "var(--border-base)",
+        "bg-base": "color-mix(in srgb, var(--bg-base) calc(<alpha-value> * 100%), transparent)",
+        "bg-subtle": "color-mix(in srgb, var(--bg-subtle) calc(<alpha-value> * 100%), transparent)",
+        "border-base": "color-mix(in srgb, var(--border-base) calc(<alpha-value> * 100%), transparent)",
 
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
@@ -49,7 +53,7 @@ const config: Config = {
         "0 4px 12px rgba(0,0,0,0.12), 0 0 0 1px rgba(0,0,0,0.06)",
     },
   },
-  plugins: [require("tailwindcss-animate")],
+  plugins: [tailwindcssAnimate],
   darkMode: ["class", "class"],
 };
 export default config;

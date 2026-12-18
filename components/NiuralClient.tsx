@@ -1,113 +1,23 @@
 "use client";
 
-import { motion } from "framer-motion";
+import ScrubVideo from "@/components/site/scrub-video";
+import RelatedList, { type RelatedItem } from "@/components/site/related-list";
 import Image from "next/image";
 import Link from "next/link";
 import React, { ReactNode, useEffect, useMemo, useState } from "react";
-import dynamic from "next/dynamic";
 
 import PasswordProtection from "@/components/password-protection";
+import ArticleSkeleton from "@/components/site/article-skeleton";
 import { verifyToken, getToken } from "@/lib/jwt";
 import { CaseStudy } from "@/lib/data";
 
-const ReactPlayer = dynamic(() => import("react-player"), { ssr: false });
-
-type RelatedProject = {
-  id: string;
-  slug?: string;
-  title: string;
-  tagline?: string | null;
-  overview: string;
-  url: string;
-  thumbnail?: { url?: string; src?: string } | string;
-};
-
-/* ---------------- Related Project Card (Significa Style) ---------------- */
-
-function RelatedProjectCard({ project: p }: { project: RelatedProject }) {
-  const thumbSrc =
-    typeof p.thumbnail === "string"
-      ? p.thumbnail
-      : ((p.thumbnail as any)?.url ?? (p.thumbnail as any)?.src);
-
-  const isNiural = p.slug === "niural-global-payroll" || String(p.id) === "0";
-  const href =
-    p.slug === "niural-global-payroll" ? "/niural" : `/projects/${p.id}`;
-  const token = typeof window !== "undefined" ? getToken() : null;
-
-  const [tokenValid, setTokenValid] = useState<boolean | null>(
-    isNiural ? (token ? null : false) : true,
-  );
-
-  useEffect(() => {
-    if (!isNiural || !token) return;
-    let mounted = true;
-    verifyToken(token).then((valid) => {
-      if (mounted) setTokenValid(valid);
-    });
-    return () => {
-      mounted = false;
-    };
-  }, [isNiural, token]);
-
-  const hasAccess = !isNiural || tokenValid === true;
-
-  return (
-    <Link href={href} className='group flex flex-col gap-6'>
-      <div className='relative aspect-[4/3] overflow-hidden rounded-2xl bg-bg-subtle'>
-        <Image
-          src={thumbSrc}
-          alt={p.title}
-          fill
-          sizes='(max-width: 768px) 100vw, 33vw'
-          className={`object-cover transition-transform duration-700 ease-in-out group-hover:scale-105 ${
-            isNiural && !hasAccess ? "blur-sm" : ""
-          }`}
-          unoptimized={String(thumbSrc || "").includes("/api/media/")}
-        />
-        {isNiural && !hasAccess && (
-          <div className='absolute top-3 left-3 z-10'>
-            <span className='px-2 py-1 rounded-full text-[10px] uppercase font-mono bg-white/80 border border-border-base shadow-sm'>
-              Protected
-            </span>
-          </div>
-        )}
-      </div>
-      <div className='space-y-1'>
-        <h3 className='text-xl font-medium text-text-base group-hover:underline italic font-serif'>
-          {p.title}
-        </h3>
-        {p.tagline && (
-          <p className='text-sm text-text-subtle leading-snug'>{p.tagline}</p>
-        )}
-      </div>
-    </Link>
-  );
-}
-
-/* ---------------- Reading Progress ---------------- */
-
-function useReadingProgress() {
-  const [progress, setProgress] = useState(0);
-  useEffect(() => {
-    const onScroll = () => {
-      const total =
-        document.documentElement.scrollHeight -
-        document.documentElement.clientHeight;
-      setProgress((window.scrollY / total) * 100);
-    };
-    window.addEventListener("scroll", onScroll);
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-  return progress;
-}
 
 /* ---------------- Main Component ---------------- */
 
 type Props = {
   project: Omit<CaseStudy, "RenderComponent">;
   children?: ReactNode;
-  relatedProjects?: RelatedProject[];
+  relatedProjects?: RelatedItem[];
 };
 
 export default function NiuralClient({
@@ -115,7 +25,6 @@ export default function NiuralClient({
   children,
   relatedProjects = [],
 }: Props) {
-  const progress = useReadingProgress();
   const token = typeof window !== "undefined" ? getToken() : null;
   const [tokenValid, setTokenValid] = useState<boolean | null>(
     project.isPasswordProtected ? (token ? null : false) : true,
@@ -135,36 +44,6 @@ export default function NiuralClient({
   const isAuthenticated = !project.isPasswordProtected || tokenValid === true;
   const isCheckingAuth = project.isPasswordProtected && tokenValid === null;
 
-  const [related, setRelated] = useState<RelatedProject[]>(relatedProjects);
-
-  useEffect(() => {
-    async function fetchRelated() {
-      try {
-        const res = await fetch(
-          `/api/project?limit=3&sort=-createdAt&where[slug][not_equals]=${encodeURIComponent(project.slug)}`,
-        );
-        const data = await res.json();
-        if (Array.isArray(data.docs)) {
-          setRelated(
-            data.docs.map((item: any) => ({
-              id: item.id,
-              slug: item.slug,
-              title: item.title,
-              tagline: item.tagline ?? null,
-              overview: item.overview ?? "",
-              url: item.url ?? `/projects/${item.id}`,
-              thumbnail:
-                typeof item.thumbnail === "object"
-                  ? item.thumbnail
-                  : (item.thumbnail ?? undefined),
-            })),
-          );
-        }
-      } catch {}
-    }
-    fetchRelated();
-  }, [project.slug]);
-
   const readingTime = useMemo(() => {
     const words =
       project.overview.split(" ").length +
@@ -178,9 +57,7 @@ export default function NiuralClient({
   if (project.isPasswordProtected && !isAuthenticated) {
     if (isCheckingAuth)
       return (
-        <div className='min-h-screen flex items-center justify-center text-sm text-text-subtle'>
-          Loading…
-        </div>
+        <ArticleSkeleton label='Checking access…' />
       );
     return (
       <PasswordProtection
@@ -190,201 +67,106 @@ export default function NiuralClient({
     );
   }
 
+  const meta = [
+    project.category,
+    project.date ? String(new Date(project.date).getFullYear()) : null,
+    `${String(project.readTime || readingTime).replace(/\s*min(ute)?s?(\s*read)?\s*$/i, "")} min read`,
+  ].filter(Boolean) as string[];
+  const hero =
+    typeof project.heroImage === "string"
+      ? project.heroImage
+      : ((project.heroImage as any)?.url ?? (project as any).thumbnail?.url);
+
+  if (children) return <main>{children}</main>;
+
   return (
-    <section className='bg-bg-base'>
-      {/* Scroll Progress Bar */}
-      <div className='fixed top-0 left-0 z-50 h-[3px] w-full bg-border-base/20'>
-        <div
-          className='h-full bg-text-base transition-all duration-150'
-          style={{ width: `${progress}%` }}
-        />
+    <article className='mx-auto max-w-[1200px] px-5 pb-32 md:px-8'>
+      <div className='pt-10'>
+        <Link href='/#work' className='eyebrow inline-flex items-center gap-2 hover:text-text-base'>
+          ← Work
+        </Link>
       </div>
 
-      {children ? (
-        <main>{children}</main>
-      ) : (
-        <main className='md:mx-16 border-x border-border-base'>
-          {/* --- HERO HEADER --- */}
-          <div className='px-6 md:px-20 pt-20 pb-12'>
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              className='max-w-5xl'
-            >
-              <h1 className='text-5xl md:text-8xl font-bold tracking-tight text-text-base mb-8'>
-                {project.title.split("—")[0]}.
-              </h1>
-              <p className='text-2xl md:text-3xl text-text-base leading-tight max-w-3xl'>
-                {project.overview}
-              </p>
-            </motion.div>
-          </div>
+      <header className='mx-auto max-w-[760px] pt-14 md:pt-20'>
+        <p className='eyebrow flex flex-wrap gap-x-3'>
+          {meta.map((m, i) => (
+            <span key={m} className='flex gap-3'>
+              {i > 0 && <span aria-hidden>·</span>}
+              {m}
+            </span>
+          ))}
+        </p>
+        <h1 className='mt-6 text-balance text-[40px] font-medium leading-[1.02] tracking-[-0.04em] text-text-base md:text-[60px]'>
+          {project.title}
+        </h1>
+        {(project.tagline || project.overview) && (
+          <p className='mt-6 text-pretty text-[20px] leading-relaxed text-text-subtle md:text-[22px]'>
+            {project.tagline || project.overview}
+          </p>
+        )}
+      </header>
 
-          {/* --- IMPACT GRID (Significa Style) --- */}
-          <div className='grid grid-cols-2 md:grid-cols-4 border-y border-border-base'>
-            <div className='p-8 border-r border-border-base'>
-              <p className='text-[10px] font-mono uppercase tracking-widest text-text-subtle mb-3'>
-                Published
-              </p>
-              <p className='text-lg font-medium'>2024</p>
+      <div className='mx-auto mt-14 max-w-[1080px]'>
+        {project.videoUrl ? (
+          <ScrubVideo url={project.videoUrl} title={`${project.title} video`} className='rounded-3xl border border-border-base' />
+        ) : (
+          hero && (
+            <div className='relative aspect-video overflow-hidden rounded-3xl border border-border-base bg-bg-subtle'>
+              <Image src={hero} alt={project.title} fill priority sizes='(min-width: 1100px) 1080px, 100vw' className='object-cover' />
             </div>
-            <div className='p-8 border-r border-border-base'>
-              <p className='text-[10px] font-mono uppercase tracking-widest text-text-subtle mb-3'>
-                Reading Time
-              </p>
-              <p className='text-lg font-medium'>{readingTime} min</p>
-            </div>
-            <div className='p-8 border-r border-border-base'>
-              <p className='text-[10px] font-mono uppercase tracking-widest text-text-subtle mb-3'>
-                Type
-              </p>
-              <p className='text-lg font-medium'>Case Study</p>
-            </div>
-            <div className='p-8'>
-              <p className='text-[10px] font-mono uppercase tracking-widest text-text-subtle mb-3'>
-                Focus
-              </p>
-              <p className='text-lg font-medium'>Digital Product</p>
-            </div>
-          </div>
+          )
+        )}
+      </div>
 
-          {/* --- HERO MEDIA --- */}
-          <div className='p-4 md:p-8 bg-bg-subtle/50'>
-            {project.videoUrl ? (
-              <div className='aspect-video w-full max-w-6xl mx-auto overflow-hidden rounded-3xl shadow-2xl bg-black'>
-                <ReactPlayer
-                  controls
-                  autoPlay
-                  width='100%'
-                  height='100%'
-                  src={project.videoUrl}
-                />
-              </div>
-            ) : (
-              (project.heroImage || (project as any).thumbnail?.url) && (
-                <div className='relative aspect-video w-full max-w-6xl mx-auto overflow-hidden rounded-3xl shadow-2xl'>
-                  <Image
-                    src={
-                      typeof project.heroImage === "string"
-                        ? project.heroImage
-                        : ((project.heroImage as any)?.url ??
-                          (project as any).thumbnail?.url)
-                    }
-                    alt={project.title}
-                    fill
-                    className='object-cover'
-                    priority
-                  />
-                </div>
-              )
-            )}
-          </div>
+      <div className='mx-auto max-w-[760px]'>
+        {project.tagline && project.overview && project.overview !== project.tagline && (
+          <p className='mt-14 text-pretty text-[18px] leading-[1.7] text-text-subtle'>{project.overview}</p>
+        )}
 
-          {/* --- DYNAMIC SECTIONS (Chapters) --- */}
-          <div className='py-12'>
-            {project.sections.map((section, index) => {
-              const sectionImage = project.gallery?.[index];
-              const sectionImgSrc =
-                typeof sectionImage === "string"
-                  ? sectionImage
-                  : (sectionImage as any)?.url;
-
-              if (!section.heading && !section.content && !sectionImgSrc)
-                return null;
-
-              return (
-                <div
-                  key={index}
-                  className='border-b border-border-base last:border-0'
-                >
-                  <div className='mx-auto max-w-4xl py-24 px-6 md:px-12 grid grid-cols-1 md:grid-cols-12 gap-12'>
-                    {/* Chapter Label */}
-                    <div className='md:col-span-3'>
-                      <p className='text-[10px] font-mono uppercase tracking-[0.2em] text-text-subtle sticky top-24'>
-                        0{index + 1}.{" "}
-                        {section.heading?.split(" ")[0] || "Chapter"}
-                      </p>
-                    </div>
-
-                    {/* Content Body */}
-                    <div className='md:col-span-9 space-y-8'>
-                      {section.heading && (
-                        <h2 className='text-3xl md:text-4xl font-semibold text-text-base leading-tight'>
-                          {section.heading}
-                        </h2>
-                      )}
-
-                      {section.content && (
-                        <p className='text-lg md:text-xl text-text-subtle leading-relaxed'>
-                          {section.content}
-                        </p>
-                      )}
-
-                      {section.bullets && section.bullets.length > 0 && (
-                        <ul className='grid grid-cols-1 md:grid-cols-2 gap-4 pt-4'>
-                          {section.bullets.map((bullet, idx) => (
-                            <li
-                              key={idx}
-                              className='flex gap-3 text-base text-text-subtle'
-                            >
-                              <span className='text-text-base opacity-30'>
-                                —
-                              </span>{" "}
-                              {bullet}
-                            </li>
-                          ))}
-                        </ul>
-                      )}
-
-                      {sectionImgSrc && (
-                        <div className='relative aspect-video w-full overflow-hidden rounded-2xl border border-border-base shadow-sm mt-12 bg-white'>
-                          <Image
-                            src={sectionImgSrc}
-                            alt={section.heading || project.title}
-                            fill
-                            className='object-cover'
-                          />
-                        </div>
-                      )}
-                    </div>
+        {project.sections.map((section, index) => {
+          const img = project.gallery?.[index];
+          const src = typeof img === "string" ? img : (img as any)?.url;
+          if (!section.heading && !section.content && !section.bullets?.length && !src) return null;
+          return (
+            <section key={index}>
+              {section.heading && (
+                <h2 className='mt-24 border-t border-border-base pt-10 text-[30px] font-medium leading-tight tracking-[-0.025em] text-text-base md:text-[38px]'>
+                  <span className='eyebrow mb-3 block'>{String(index + 1).padStart(2, "0")}</span>
+                  {section.heading.replace(/^\d+\.\s*/, "")}
+                </h2>
+              )}
+              {section.content && (
+                <p className='mt-5 whitespace-pre-line text-pretty text-[18px] leading-[1.7] text-text-subtle'>{section.content}</p>
+              )}
+              {section.bullets && section.bullets.length > 0 && (
+                <ul className='mt-5 flex flex-col gap-2.5'>
+                  {section.bullets.map((b, i) => (
+                    <li key={i} className='flex gap-3 text-[17px] leading-[1.65] text-text-subtle'>
+                      <span aria-hidden className='mt-[13px] h-px w-3 shrink-0 bg-text-subtle' />
+                      <span>{b}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {src && (
+                <figure className='my-12 md:-mx-24 lg:-mx-40'>
+                  <div className='relative aspect-video overflow-hidden rounded-2xl border border-border-base bg-bg-subtle'>
+                    <Image
+                      src={src}
+                      alt={section.heading ? `${project.title}: ${section.heading}` : project.title}
+                      fill
+                      sizes='(min-width: 1100px) 1080px, 100vw'
+                      className='object-contain'
+                    />
                   </div>
-                </div>
-              );
-            })}
-          </div>
+                </figure>
+              )}
+            </section>
+          );
+        })}
+      </div>
 
-          {/* --- CONTACT CTA (Significa Style) --- */}
-          <div className='py-24 px-6 text-center border-t border-border-base bg-bg-subtle/30'>
-            <h3 className='text-2xl font-medium mb-6'>
-              Interested in this project?
-            </h3>
-            <Link
-              href='/'
-              className='inline-block px-8 py-4 bg-text-base text-bg-base rounded-full font-medium hover:scale-105 transition-transform'
-            >
-              Let&apos;s work together
-            </Link>
-          </div>
-        </main>
-      )}
-
-      {/* --- RELATED PROJECTS --- */}
-      {related.length > 0 && (
-        <section className='md:mx-16 border-x border-border-base'>
-          <div className='border-t border-border-base py-24 px-6'>
-            <div className='mx-auto max-w-5xl'>
-              <h2 className='text-xs font-mono uppercase tracking-[0.3em] text-text-subtle mb-16 text-center'>
-                More Case Studies
-              </h2>
-              <div className='grid gap-12 md:grid-cols-3'>
-                {related.map((p) => (
-                  <RelatedProjectCard key={p.id} project={p} />
-                ))}
-              </div>
-            </div>
-          </div>
-        </section>
-      )}
-    </section>
+      <RelatedList heading='More case studies' items={relatedProjects} />
+    </article>
   );
 }

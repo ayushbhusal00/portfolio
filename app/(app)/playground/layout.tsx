@@ -1,27 +1,10 @@
-"use client";
+import HeroGradient from "@/components/site/hero-gradient";
 
-import Contact from "@/components/contact";
-import Header from "@/components/header";
-import { motion } from "framer-motion";
-
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export default function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <motion.main
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.4, ease: "easeOut" }}
-      className='
-        w-full max-w-content mx-auto bg-[#fafafa]
-       
-      '
-    >
-      <Header />
+    <div id='main'>
+      <HeroGradient tall={false} />
       {children}
-      <Contact />
-    </motion.main>
+    </div>
   );
 }

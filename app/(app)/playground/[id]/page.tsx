@@ -1,10 +1,75 @@
+import type { Metadata } from "next";
+import { notFound, permanentRedirect } from "next/navigation";
+import { cache } from "react";
 import configPromise from "@payload-config";
 import { getPayload } from "payload";
 import PlaygroundClient from "@/components/playground-client";
+import { getPlayground } from "@/lib/cms";
+import { SITE } from "@/lib/site";
 
 type Params = {
   id: string;
 };
+
+// Pre-render every playground page; refresh hourly or on CMS change.
+export const revalidate = 3600;
+
+export async function generateStaticParams() {
+  try {
+    const payload = await getPayload({ config: configPromise });
+    const { docs } = await payload.find({ collection: "playground", depth: 0, limit: 100 });
+    return docs.map((d: any) => ({ id: d.slug }));
+  } catch {
+    return [];
+  }
+}
+
+/** Finds by slug, falling back to the legacy numeric URL (/playground/{n}). */
+const findPlayground = cache(async (id: string) => {
+  const payload = await getPayload({ config: configPromise });
+  const bySlug = await payload.find({
+    collection: "playground",
+    where: { slug: { equals: id } },
+    depth: 2,
+    limit: 1,
+  });
+  if (bySlug.docs[0]) return bySlug.docs[0] as any;
+  if (Number.isNaN(Number(id))) return null;
+  const byUrl = await payload.find({
+    collection: "playground",
+    where: { url: { equals: `/playground/${id}` } },
+    depth: 2,
+    limit: 1,
+  });
+  return (byUrl.docs[0] as any) ?? null;
+});
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<Params>;
+}): Promise<Metadata> {
+  const { id } = await params;
+  const doc = await findPlayground(id);
+  if (!doc) return { title: "Not found", robots: { index: false } };
+  const description = doc.tagline ?? doc.overview ?? SITE.description;
+  const image =
+    typeof doc.thumbnail === "object" && doc.thumbnail?.url
+      ? doc.thumbnail.url
+      : undefined;
+  return {
+    title: doc.title,
+    description: `Side project by ${SITE.name}, ${SITE.role.toLowerCase()} in ${SITE.location}. ${description}`,
+    alternates: { canonical: `/playground/${doc.slug}` },
+    openGraph: {
+      type: "article",
+      url: `/playground/${doc.slug}`,
+      title: doc.title,
+      description,
+      ...(image ? { images: [{ url: image }] } : {}),
+    },
+  };
+}
 
 export default async function PlaygroundPage({
   params,
@@ -13,46 +78,11 @@ export default async function PlaygroundPage({
 }) {
   const { id } = await params;
 
-  const payload = await getPayload({ config: configPromise });
+  const doc = await findPlayground(id);
+  if (!doc) notFound();
 
-  // First, try treating the route segment as a slug
-  let result = await payload.find({
-    collection: "playground",
-    where: {
-      slug: {
-        equals: id,
-      },
-    },
-    depth: 2,
-    limit: 1,
-  });
-
-  let doc: any | undefined = result.docs[0];
-
-  // If nothing found and the segment looks like a numeric ID,
-  // fall back to matching by the legacy URL shape (/playground/{id})
-  if (!doc && !Number.isNaN(Number(id))) {
-    const fallbackResult = await payload.find({
-      collection: "playground",
-      where: {
-        url: {
-          equals: `/playground/${id}`,
-        },
-      },
-      depth: 2,
-      limit: 1,
-    });
-
-    doc = fallbackResult.docs[0];
-  }
-
-  if (!doc) {
-    return (
-      <div className='min-h-screen flex items-center justify-center text-text-subtle'>
-        Not Found
-      </div>
-    );
-  }
+  // Legacy numeric URLs move to the slug URL.
+  if (id !== doc.slug) permanentRedirect(`/playground/${doc.slug}`);
 
   const galleryImages =
     Array.isArray(doc.gallery) && doc.gallery.length > 0
@@ -98,35 +128,37 @@ export default async function PlaygroundPage({
         ? doc.thumbnail.url
         : undefined,
     isPasswordProtected: Boolean(doc.isPasswordProtected),
-    url: doc.url ?? `/playground/${doc.slug}`,
+    category: doc.category ?? undefined,
+    year: doc.date ? String(new Date(doc.date).getFullYear()) : undefined,
+    url: `/playground/${doc.slug}`,
   };
 
-  const relatedResult = await payload.find({
-    collection: "playground",
-    where: {
-      slug: {
-        not_equals: doc.slug,
-      },
-    },
-    limit: 3,
-    depth: 1,
-  });
+  // Same list as the homepage (static posts + CMS, replaced entries hidden).
+  const relatedProjects = (await getPlayground())
+    .filter((p) => p.slug !== doc.slug)
+    .slice(0, 3)
+    .map((p) => ({ title: p.title, summary: p.summary, href: p.href, image: p.image, category: p.category, year: p.year }));
 
-  const relatedProjects = relatedResult.docs.map((item: any) => ({
-    slug: item.slug,
-    title: item.title,
-    tagline: item.tagline ?? null,
-    overview: item.overview ?? "",
-    url: item.url ?? `/playground/${item.slug}`,
-    thumbnail:
-      typeof item.thumbnail === "object" && item.thumbnail !== null
-        ? item.thumbnail.url
-        : undefined,
-  }));
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "CreativeWork",
+    name: doc.title,
+    description: doc.tagline ?? doc.overview,
+    url: `${SITE.url}/playground/${doc.slug}`,
+    image: project.thumbnail ? new URL(project.thumbnail, SITE.url).href : undefined,
+    creator: { "@type": "Person", name: SITE.name, url: SITE.url },
+    dateCreated: doc.date,
+    dateModified: doc.updatedAt,
+    genre: doc.category,
+  };
 
   return (
-    <main className='bg-bg-base'>
+    <>
+      <script
+        type='application/ld+json'
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       <PlaygroundClient project={project} relatedProjects={relatedProjects} />
-    </main>
+    </>
   );
 }

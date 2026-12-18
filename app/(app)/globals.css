@@ -1,10 +1,21 @@
 @tailwind base;
 @tailwind components;
+@layer components {
+/* Mono eyebrow labels (section meta, tags, dates) */
+.eyebrow {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 12.5px;
+  line-height: 1.4;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-subtle);
+}
+}
+
 @tailwind utilities;
 
-html,
 body {
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 html{
@@ -18,10 +29,6 @@ html.dark{
 
 }
 
-h1.h2,h3,h4.h5.h6{
-    @apply text-foreground;
-    font-family: 'Instrument Serif', serif;
-}
 
 .borderBlack {
     @apply border border-white;
@@ -44,11 +51,12 @@ h1.h2,h3,h4.h5.h6{
 @layer base {
   :root {
         --background:0 0% 100%;
-        --bg-base: #fafafa;
-        --bg-subtle: #f2f2f2;
-        --text-base:#16171d;
-        --text-subtle: #16171d90;
-        --border-base: #e6e8eb;
+        --bg-base: #ffffff;
+        --bg-subtle: #f4f4f6;
+        --text-base:#15141a;
+        --text-subtle: #5d5b66;
+        --border-base: #e7e6ec;
+        --brand: #5b45f0;
         --foreground:224 71.4% 4.1%;
         --card:0 0% 100%;
         --card-foreground:224 71.4% 4.1%;
@@ -76,11 +84,12 @@ h1.h2,h3,h4.h5.h6{
     }
   .dark {
         --background:224 71.4% 4.1%;
-        --bg-base: #14121a;
-        --bg-subtle: #16171d;
-        --text-base:#fafafa;
-        --text-subtle:#fafafa95;
-        --border-base: #3b3440;
+        --bg-base: #0f0e14;
+        --bg-subtle: #1a1921;
+        --text-base:#f5f4f8;
+        --text-subtle: #a6a3b1;
+        --border-base: #2a2832;
+        --brand: #8f7dff;
         --foreground:210 20% 98%;
         --card:224 71.4% 4.1%;
         --card-foreground:210 20% 98%;
@@ -114,8 +123,60 @@ h1.h2,h3,h4.h5.h6{
     @apply border-border;
     }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-bg-base text-text-base;
     }
+  html { scroll-padding-top: 88px; }
+}
+
+/* Hero pastel wash: peach left, pink low, lavender top-right */
+.hero-wash {
+  background:
+    radial-gradient(42% 38% at 4% 18%, rgba(255, 196, 160, 0.55), transparent 70%),
+    radial-gradient(38% 40% at 10% 52%, rgba(250, 190, 225, 0.45), transparent 70%),
+    radial-gradient(45% 45% at 88% 6%, rgba(176, 168, 255, 0.55), transparent 70%),
+    radial-gradient(40% 35% at 78% 50%, rgba(255, 210, 190, 0.35), transparent 70%);
+}
+.dark .hero-wash {
+  opacity: 0.35;
+}
+
+/* Case study image panel */
+.work-panel {
+  background:
+    radial-gradient(80% 80% at 0% 0%, rgba(255, 214, 190, 0.55), transparent 60%),
+    radial-gradient(80% 80% at 100% 100%, rgba(196, 188, 255, 0.55), transparent 60%),
+    linear-gradient(135deg, #fbf1f5, #efeafd);
+}
+.dark .work-panel {
+  background:
+    radial-gradient(80% 80% at 0% 0%, rgba(255, 170, 140, 0.12), transparent 60%),
+    radial-gradient(80% 80% at 100% 100%, rgba(140, 120, 255, 0.18), transparent 60%),
+    linear-gradient(135deg, #1b1820, #17162a);
+}
+
+/* Floating arrow that follows the pointer over a case study image */
+.work-cursor {
+  left: var(--x, 50%);
+  top: var(--y, 50%);
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.4);
+  transition:
+    opacity 0.3s ease,
+    transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1),
+    left 0.18s ease-out,
+    top 0.18s ease-out;
+}
+.group:hover .work-cursor {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
 }
 
 /* Hide StaggeredMenu logo when used inside header, keep toggle button visible */
@@ -320,4 +381,21 @@ header .staggered-menu-wrapper .sm-icon-line-v {
 /* Position the right one */
 .nickel-container::after {
   right: -5px;
+}
+/* Showreel scrub cue: the dot nudges side to side to suggest the drag. */
+.reel-hint-hand > span:nth-child(2) {
+  animation: reel-nudge 1.6s ease-in-out infinite;
+}
+@keyframes reel-nudge {
+  0%, 100% { transform: translateX(-3px); }
+  50% { transform: translateX(3px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reel-hint-hand > span:nth-child(2) { animation: none; }
+}
+
+/* Set by RouteProgress while a clicked link's page is loading. */
+.is-navigating,
+.is-navigating * {
+  cursor: progress !important;
 }

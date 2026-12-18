@@ -1,33 +1,33 @@
-"use client";
-
-import Header from "@/components/header";
-import Contact from "@/components/contact";
+import type { Metadata } from "next";
 import Image from "next/image";
+import Link from "next/link";
 import LostImage from "@/public/404.svg";
+import HeroGradient from "@/components/site/hero-gradient";
 
-export const dynamic = "force-dynamic";
-export default function Home() {
+export const metadata: Metadata = {
+  title: "Page not found",
+  robots: { index: false },
+};
+
+export default function NotFound() {
   return (
-    <main className='flex flex-col items-center relative  bg-[#fafafa] dark:bg-[#16171d]'>
-      <Header />
-      {/* CENTERED 404 SECTION */}
-      <div className='w-full border-x border-[#e6e8eb] max-w-7xl py-48 flex-1 flex items-center justify-center text-center px-6'>
-        <div className='max-w-md'>
-          <div className='w-full flex  justify-center'>
-            <Image
-              alt='Image seems lost too, my bad'
-              className='text-center w-[50%]'
-              src={LostImage}
-            />
-          </div>
-          <h1 className='text-3xl font-semibold'>Page not found — 404</h1>
-          <p className='mt-4 text-neutral-600'>
-            The page you&apos;re trying to access does not exist. We probably
-            just forgot to add a redirect.
-          </p>
-        </div>
+    <main id='main'>
+      <HeroGradient tall={false} />
+      <div className='mx-auto flex max-w-md flex-col items-center px-6 py-40 text-center'>
+        <Image alt='' className='w-1/2' src={LostImage} />
+        <h1 className='mt-6 text-3xl font-medium tracking-tight'>
+          Page not found
+        </h1>
+        <p className='mt-4 text-text-subtle'>
+          This page doesn&apos;t exist or has moved.
+        </p>
+        <Link
+          href='/#work'
+          className='mt-8 rounded-full bg-text-base px-5 py-2.5 text-sm font-medium text-bg-base'
+        >
+          See selected work
+        </Link>
       </div>
-      <Contact />
     </main>
   );
 }

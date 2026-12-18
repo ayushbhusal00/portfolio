@@ -4,7 +4,7 @@ import Image from "next/image";
 import React, { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import Link from "next/link";
-import ReactPlayer from "react-player";
+import ScrubVideo from "@/components/site/scrub-video";
 
 import {
   Carousel,
@@ -77,12 +77,12 @@ export default function NiuralPage() {
   }
 
   return (
-    <section className='bg-bg-base font-sans'>
-      <main className='md:mx-16 flex flex-col justify-center border-x border-border-base'>
+    <section className='font-sans'>
+      <main className='mx-auto max-w-[1200px] flex flex-col justify-center'>
         {/* --- 1. HERO SECTION (Mishmash Style) --- */}
         <div className='px-6 md:px-20 pt-16 pb-12'>
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
+            initial={false}
             animate={{ opacity: 1, y: 0 }}
             className='max-w-5xl'
           >
@@ -126,18 +126,15 @@ export default function NiuralPage() {
 
         {/* --- 3. SHOWCASE VIDEO --- */}
         <div className='p-4 md:p-8 bg-bg-subtle'>
-          <Carousel className='w-full max-w-5xl mx-auto'>
+          <Carousel opts={{ watchDrag: false }} className='w-full max-w-5xl mx-auto'>
             <CarouselContent>
               {heroVideoUrls.map((video, index) => (
                 <CarouselItem key={index}>
-                  <div className='aspect-video overflow-hidden rounded-2xl shadow-2xl'>
-                    <ReactPlayer
-                      width='100%'
-                      height='100%'
-                      controls
-                      src={video.url}
-                    />
-                  </div>
+                  <ScrubVideo
+                    url={video.url}
+                    title={`Niural product video ${index + 1}`}
+                    className='rounded-2xl shadow-2xl'
+                  />
                 </CarouselItem>
               ))}
             </CarouselContent>

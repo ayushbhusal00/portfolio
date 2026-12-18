@@ -2,7 +2,6 @@
 import ThemeContextProvider from "@/context/theme-context";
 import ActiveSectionContextProvider from "@/context/active-section";
 import { Toaster } from "react-hot-toast";
-import PageTransition from "./PageTransition";
 
 export default function ClientProviders({
   children,
@@ -12,7 +11,7 @@ export default function ClientProviders({
   return (
     <ThemeContextProvider>
       <ActiveSectionContextProvider>
-        <PageTransition>{children}</PageTransition>
+        {children}
         <Toaster position='top-right' />
       </ActiveSectionContextProvider>
     </ThemeContextProvider>

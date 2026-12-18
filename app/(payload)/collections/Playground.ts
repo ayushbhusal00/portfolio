@@ -1,4 +1,5 @@
 import { CollectionConfig } from "payload";
+import { revalidateAfterChange, revalidateAfterDelete } from "../hooks/revalidate";
 
 import { Content } from "../blocks/Content";
 import QuoteBlock from "../blocks/QuoteBlock";
@@ -16,6 +17,10 @@ export const Playground: CollectionConfig = {
   },
   access: {
     read: () => true,
+  },
+  hooks: {
+    afterChange: [revalidateAfterChange("playground")],
+    afterDelete: [revalidateAfterDelete("playground")],
   },
   fields: [
     {
