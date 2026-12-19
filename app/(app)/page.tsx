@@ -38,8 +38,8 @@ export default async function HomePage() {
           <span className='text-accent'>feel effortless</span>.
         </h1>
         <p className='mt-8 max-w-[62ch] text-pretty text-[19px] leading-relaxed text-text-subtle md:text-[22px]'>
-          Senior Product Designer with 8+ years across fintech, payroll SaaS,
-          healthcare and brand. I take products from research to design systems
+          Product Design Manager with 7+ years across insurance, fintech,
+          payroll SaaS and healthcare. I take products from research to design systems
           to the frontend code that ships them, for teams in the US, Australia
           and Asia.
         </p>
@@ -86,7 +86,7 @@ export default async function HomePage() {
       >
         <SectionHeader
           title='Experience'
-          intro='Eight years moving from web and multimedia design into product design for global SaaS.'
+          intro='Seven years moving from web and multimedia design into product design for insurance and global SaaS.'
         />
         <ol className='mt-12 border-t border-border-base'>
           {experience.map((job) => (

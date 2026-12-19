@@ -11,7 +11,7 @@ export async function GET() {
 
   const body = `# ${SITE.name}
 
-> ${SITE.name} is a ${SITE.role} based in ${SITE.location}, with 8+ years designing enterprise SaaS, fintech, payroll, healthcare and consumer products for teams in the US, Australia and Asia. He works across product design, design systems, UX research, motion/3D and frontend (React, Next.js, Three.js).
+> ${SITE.name} is a ${SITE.role} based in ${SITE.location}, with 7+ years designing enterprise SaaS, insurance, fintech, payroll, healthcare and consumer products for teams in the US, Australia and Asia. He works across product design, design systems, UX research, motion/3D and frontend (React, Next.js, Three.js).
 
 ${about.bio.join("\n\n")}
 

@@ -11,11 +11,14 @@ export default function LazyVideo({
   poster,
   label,
   className = "",
+  controls = false,
 }: {
   src: string;
   poster?: string;
   label: string;
   className?: string;
+  /** Show the native player controls (for longer demo videos). */
+  controls?: boolean;
 }) {
   const ref = useRef<HTMLVideoElement>(null);
 
@@ -44,6 +47,7 @@ export default function LazyVideo({
       aria-label={label}
       muted
       loop
+      controls={controls}
       playsInline
       preload='none'
       className={className}

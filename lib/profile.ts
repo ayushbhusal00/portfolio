@@ -62,54 +62,63 @@ export const workOrder = [
 
 export const experience = [
   {
-    role: "Senior Product Designer",
+    role: "Product Design Manager",
+    company: "Renegade Insurance",
+    period: "Jun 2026 — Now",
+    summary:
+      "Lead product design for Agency Height, Renegade's agency platform, across sales, CRM, quoting and service.",
+    points: [
+      "Restructured the platform's IA around six product pillars, unifying leads into a single Accounts record",
+      "Design Lead on the Referral Partners Salesforce app: 12 P0 desktop and mobile screens in a 3-sprint build",
+      "Redesigned core sales flows: pipeline board, quick create, submissions, client intakes and lead claiming",
+      "Designing Wholesale Desk, a new underwriter platform, and AI-assisted document verification for the admin portal",
+      "Own the Agency Height and SLDS 2 design systems in Figma across the web app, customer portal and mobile app",
+    ],
+  },
+  {
+    role: "Product Designer",
     company: "Niural Inc.",
-    period: "2022 — Now",
+    period: "Nov 2022 — May 2026",
     summary:
-      "Design of Niural's global payroll and workforce platform, web app and marketing site.",
+      "Led design across Niural's core fintech products, from 0→1 launches to scaling for enterprise users.",
     points: [
-      "Integrated Web3 and fiat payments into the payroll flows",
-      "Maintained the design system across product and marketing",
-      "Ran user testing and integrated Zendesk support into the product",
+      "Owned end-to-end design for Payroll (US & Global), EOR, Contractor Management, Integrations, Reports, Benefits and Timesheets",
+      "Simplified complex payroll, compliance and payments workflows into clear, usable experiences",
+      "Built and maintained a scalable design system that sped up design–engineering collaboration",
+      "Partnered with product and engineering to define UX strategy and execution",
     ],
   },
   {
-    role: "Web Designer",
+    role: "UI/UX Designer",
     company: "Infinity Digital Agency",
-    period: "2021 — 2022",
+    period: "Oct 2021 — Apr 2022",
     summary:
-      "User-centred web interfaces for clients including LifeCorpus and Antidote.",
+      "Responsive web and mobile experiences for client projects including LifeCorpus.",
     points: [
-      "Delivered feature plans with client teams",
-      "Set up a scalable design system in Storybook",
+      "Created wireframes, UI designs and prototypes for fast delivery and clear handoffs",
+      "Established reusable design guidelines across projects",
+      "Worked directly with developers and stakeholders to align design with business goals",
     ],
   },
   {
-    role: "Web Designer",
+    role: "Web Designer and Developer",
     company: "The Vesper House",
-    period: "2020 — 2021",
-    summary: "E-commerce platform for Vesper Fine Wine.",
+    period: "Mar 2020 — Apr 2021",
+    summary: "Designed and launched an e-commerce platform for Vesper Fine Wine.",
     points: [
-      "Integrated payment APIs and analytics",
-      "Grew sales by 70% and engagement by 25%",
+      "Drove 70% sales growth and 25% higher engagement",
+      "Built a modular design system for consistent branding across digital platforms",
     ],
   },
   {
-    role: "Multimedia Designer",
+    role: "Product Designer",
     company: "Prime International",
-    period: "2019 — 2020",
-    summary: "Product mockups, packaging and multimedia for a manufacturer.",
+    period: "Apr 2019 — Feb 2020",
+    summary: "Wireframes, prototypes and 3D/CAD models for a manufacturer.",
     points: [
-      "Built detailed 3D product mockups in 3ds Max",
-      "Introduced a new design framework for packaging design",
+      "Supported usability improvements and design documentation",
+      "Collaborated with senior designers on early-stage product concepts",
     ],
-  },
-  {
-    role: "Associate Web Designer",
-    company: "OHO Digital Ventures",
-    period: "2018 — 2019",
-    summary: "Web assets, illustration, UX flows and frontend code.",
-    points: ["Led two web design projects", "Contributed to user research"],
   },
 ];
 
@@ -117,7 +126,7 @@ export const about = {
   statement:
     "I bridge the gap between aesthetic design and technical excellence.",
   bio: [
-    "I'm a Senior Product Designer in Kathmandu, Nepal, with 8+ years of designing products for teams in the US, Australia and Asia. Most of my work lives in complex domains like payroll, payments, healthcare and booking, where clarity matters more than decoration.",
+    "I'm a Product Design Manager in Kathmandu, Nepal, with 7+ years of designing products for teams in the US, Australia and Asia. Most of my work lives in complex domains like insurance, payroll, payments and healthcare, where clarity matters more than decoration.",
     "I work at the intersection of UX design and frontend engineering. I take products from research and flows through to design systems and the code that ships them, and I keep motion and 3D close by for the moments that need them.",
   ],
   focus: [

@@ -111,6 +111,16 @@ export const getWork = unstable_cache(
 /** Hand-built playground posts that live in the repo, not the CMS. */
 const STATIC_PLAYGROUND: PlaygroundItem[] = [
   {
+    slug: "angelswing",
+    href: "/playground/angelswing",
+    title: "Angelswing Responders: a drone on scene before the fire truck",
+    summary:
+      "A Drone as First Responder console, designed in Figma and built over a live 3D city: send a docked drone in three clicks, watch its feed beside the map, share it and recall it.",
+    category: "Product",
+    year: "2026",
+    image: "/playground/angelswing/onscene.webp",
+  },
+  {
     slug: "devasura",
     href: "/playground/devasura",
     title: "Devasura: a Dota-style multiplayer game in a browser tab",
@@ -171,6 +181,6 @@ export const getPlayground = unstable_cache(
       return STATIC_PLAYGROUND;
     }
   },
-  ["cms-playground-v2"],
+  ["cms-playground-v3"],
   { revalidate: 3600, tags: ["cms", "playground"] },
 );

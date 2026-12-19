@@ -1,11 +1,11 @@
 export const SITE = {
   url: "https://www.ayushbhusal.com.np",
   name: "Ayush Bhusal",
-  role: "Senior Product Designer",
+  role: "Product Design Manager",
   location: "Kathmandu, Nepal",
-  title: "Ayush Bhusal — Senior Product Designer in Kathmandu, Nepal",
+  title: "Ayush Bhusal — Product Design Manager in Kathmandu, Nepal",
   description:
-    "Ayush Bhusal is a Senior Product Designer based in Kathmandu, Nepal, designing enterprise SaaS, fintech and payroll products across Asia, Australia and the US. Product design, design systems, UX research, motion and frontend.",
+    "Ayush Bhusal is a Product Design Manager based in Kathmandu, Nepal, designing enterprise SaaS, insurance, fintech and payroll products across Asia, Australia and the US. Product design, design systems, UX research, motion and frontend.",
   email: "ayushbhusal00@gmail.com",
   linkedin: "https://www.linkedin.com/in/ayush-bhusal-331143119/",
   github: "https://github.com/ayushbhusal00",
@@ -17,6 +17,7 @@ export const SITE = {
     "senior product designer Asia",
     "UX designer Nepal",
     "UI UX designer Kathmandu",
+    "product design manager",
     "SaaS product designer",
     "fintech product designer",
     "design systems",
